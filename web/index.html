@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constellation Protocol — star-chart demo</title>
+<meta name="description" content="In-browser simulation of naming services by their constellation of landmark distances.">
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#0b1020; --panel:#131a30; --panel-2:#0f1628; --ink:#eef1f8;
+    --muted:#a7b0c6; --line:#2a3554; --gold:#f2c14e; --teal:#57c7b8;
+    --rose:#ef7d8c; --focus:#ffd97a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header,main,footer{max-width:1120px;margin:0 auto;padding:0 20px}
+  header{padding-top:32px}
+  h1{font-size:clamp(28px,4.5vw,44px);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
+  .lede{color:var(--muted);max-width:72ch;margin:0 0 14px}
+  .label{display:inline-block;border:1px solid var(--gold);color:var(--gold);
+    border-radius:6px;padding:4px 10px;font-size:14px;font-weight:600}
+  main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);
+    gap:20px;padding-top:22px;padding-bottom:28px;align-items:start}
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .chart-wrap{position:relative}
+  canvas{display:block;width:100%;height:auto;background:var(--panel-2);
+    border:1px solid var(--line);border-radius:8px}
+  canvas:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{
+    outline:3px solid var(--focus);outline-offset:2px}
+  #loading{position:absolute;inset:16px;display:flex;align-items:center;justify-content:center;
+    background:var(--panel-2);border-radius:8px;color:var(--muted);font-weight:600}
+  #loading[hidden]{display:none}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);
+    font-size:14px;margin:12px 2px 0;padding:0;list-style:none}
+  .swatch{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+  .star{color:var(--gold)} .dot{color:var(--teal)} .dead{color:var(--rose)}
+  h2{font-size:19px;margin:0 0 10px}
+  .controls{display:grid;gap:10px}
+  label{font-weight:600;font-size:14px}
+  select{width:100%;padding:9px 10px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--ink);font:inherit}
+  .buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  button{padding:10px 12px;border-radius:7px;border:1px solid var(--line);
+    background:#1b2542;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;
+    transition:background .15s ease}
+  button:hover{background:#243157}
+  button.primary{background:var(--gold);border-color:var(--gold);color:#1a1405}
+  button.primary:hover{background:#ffd97a}
+  .toggle{display:flex;gap:9px;align-items:flex-start;font-weight:600;cursor:pointer}
+  .toggle input{width:19px;height:19px;margin-top:3px;accent-color:var(--gold)}
+  .toggle small{display:block;color:var(--muted);font-weight:400}
+  #status{border-left:4px solid var(--gold);background:var(--panel-2);
+    padding:11px 13px;border-radius:0 7px 7px 0;min-height:52px}
+  #status strong{display:block}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);
+    font-variant-numeric:tabular-nums}
+  th{color:var(--muted);font-weight:600}
+  .muted{color:var(--muted)} .small{font-size:14px}
+  .stack{display:grid;gap:20px}
+  kbd{background:var(--panel-2);border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:4px;padding:0 5px;font:13px ui-monospace,monospace}
+  footer{padding-bottom:34px;color:var(--muted);font-size:14px}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Constellation Protocol</h1>
+  <p class="lede">A service&rsquo;s name is not an address — it is a constellation:
+    the distances and bearings to its nearest landmark nodes. To locate the
+    service later, triangulate from whichever of those landmarks still survive,
+    wherever they have drifted to.</p>
+  <p class="label">In-browser simulation mirroring the core rules (not byte-identical to the Python core)</p>
+</header>
+
+<main>
+  <section class="card chart-wrap" aria-labelledby="chart-heading">
+    <h2 id="chart-heading">Star chart</h2>
+    <div id="loading" role="status">Loading star chart&hellip;</div>
+    <canvas id="chart" width="720" height="560" tabindex="0"
+      aria-label="Star chart canvas. Landmarks are stars, services are dots. Use left and right arrow keys to change the selected service, E to encode its name, M to move landmarks, K to kill a landmark, and L to locate."></canvas>
+    <ul class="legend" aria-label="Chart legend">
+      <li><span class="swatch star" aria-hidden="true">&#9733;</span>Landmark star (alive)</li>
+      <li><span class="swatch dead" aria-hidden="true">&#10005;</span>Landmark (dead)</li>
+      <li><span class="swatch dot" aria-hidden="true">&#9679;</span>Service</li>
+      <li><span aria-hidden="true">&#9711;</span> True position (ring)</li>
+      <li><span aria-hidden="true">&#10005;</span> Located estimate (cross)</li>
+      <li><span aria-hidden="true">- - -</span> Anchor line to a landmark in the name</li>
+    </ul>
+    <p class="muted small">Click a service dot to select it, or focus the chart and use
+      <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> to cycle services, <kbd>E</kbd> encode,
+      <kbd>M</kbd> move landmarks, <kbd>K</kbd> kill a landmark, <kbd>L</kbd> locate.</p>
+  </section>
+
+  <div class="stack">
+    <section class="card" aria-labelledby="controls-heading">
+      <h2 id="controls-heading">Controls</h2>
+      <div class="controls">
+        <div>
+          <label for="service-select">Selected service</label>
+          <select id="service-select"></select>
+        </div>
+        <div class="buttons">
+          <button id="btn-encode" class="primary" type="button">Encode name</button>
+          <button id="btn-locate" class="primary" type="button">Locate</button>
+          <button id="btn-move" type="button">Move landmarks</button>
+          <button id="btn-kill" type="button">Kill a landmark</button>
+          <button id="btn-reset" type="button">Reset world</button>
+        </div>
+        <label class="toggle" for="directory-toggle">
+          <input id="directory-toggle" type="checkbox">
+          <span>Directory comparison
+            <small>Also locate from a directory snapshot taken at encode time
+              (1 modelled message, but the snapshot goes stale as things move).</small>
+          </span>
+        </label>
+        <p id="status" role="status" aria-live="polite">
+          <strong>Ready.</strong>
+          <span>Encode a name to record the selected service&rsquo;s constellation.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="name-heading">
+      <h2 id="name-heading">Encoded name</h2>
+      <div id="name-panel">
+        <p class="muted">No name encoded yet. Press <strong>Encode name</strong>:
+          the nearest 4 alive landmarks become the anchors.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="result-heading">
+      <h2 id="result-heading">Locate result</h2>
+      <div id="result-panel">
+        <p class="muted">Nothing located yet. Encode a name, optionally move or
+          kill landmarks, then press <strong>Locate</strong>. Success needs at
+          least 3 surviving anchors and an estimate within tolerance 5.0 of the
+          true position.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Simulation only — no real network, no real addresses. Distances are the
+    primary signal; bearings are recorded as advisory data. Modelled message
+    counts (anchors used vs the directory&rsquo;s 1) are not measured latency.
+    Honest limit: with fewer than 3 surviving anchors, or after heavy drift,
+    locating fails — and the result says so in words.</p>
+</footer>
+
+<noscript><p style="padding:0 20px">This demo needs JavaScript to run the in-browser simulation.</p></noscript>
+<script src="constellation.js"></script>
+</body>
+</html>
