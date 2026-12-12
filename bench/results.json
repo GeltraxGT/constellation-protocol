@@ -1,0 +1,173 @@
+{
+  "generated_by": "bench/run_bench.py via constellation.sim (simulation; churn x k grid, seeds [1, 2, 3, 4, 5]; mean_messages is a modelled message count, not measured latency)",
+  "scenarios": [
+    {
+      "churn": "none",
+      "k": 3,
+      "constellation": {
+        "success": 1.0,
+        "mean_error": 0.0,
+        "mean_messages": 3.0
+      },
+      "directory": {
+        "success": 1.0,
+        "mean_error": 0.0,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "none",
+      "k": 4,
+      "constellation": {
+        "success": 1.0,
+        "mean_error": 0.0,
+        "mean_messages": 4.0
+      },
+      "directory": {
+        "success": 1.0,
+        "mean_error": 0.0,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "none",
+      "k": 6,
+      "constellation": {
+        "success": 1.0,
+        "mean_error": 0.0,
+        "mean_messages": 6.0
+      },
+      "directory": {
+        "success": 1.0,
+        "mean_error": 0.0,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "move",
+      "k": 3,
+      "constellation": {
+        "success": 0.566333,
+        "mean_error": 11.862977,
+        "mean_messages": 3.0
+      },
+      "directory": {
+        "success": 0.95425,
+        "mean_error": 2.110243,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "move",
+      "k": 4,
+      "constellation": {
+        "success": 0.713917,
+        "mean_error": 4.402618,
+        "mean_messages": 4.0
+      },
+      "directory": {
+        "success": 0.95425,
+        "mean_error": 2.110243,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "move",
+      "k": 6,
+      "constellation": {
+        "success": 0.827417,
+        "mean_error": 3.199069,
+        "mean_messages": 6.0
+      },
+      "directory": {
+        "success": 0.95425,
+        "mean_error": 2.110243,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "death",
+      "k": 3,
+      "constellation": {
+        "success": 0.365417,
+        "mean_error": 1.540341,
+        "mean_messages": 2.019917
+      },
+      "directory": {
+        "success": 0.958833,
+        "mean_error": 2.189128,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "death",
+      "k": 4,
+      "constellation": {
+        "success": 0.569833,
+        "mean_error": 1.800789,
+        "mean_messages": 2.69775
+      },
+      "directory": {
+        "success": 0.958833,
+        "mean_error": 2.189128,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "death",
+      "k": 6,
+      "constellation": {
+        "success": 0.83125,
+        "mean_error": 2.074284,
+        "mean_messages": 4.06325
+      },
+      "directory": {
+        "success": 0.958833,
+        "mean_error": 2.189128,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "both",
+      "k": 3,
+      "constellation": {
+        "success": 0.273583,
+        "mean_error": 12.110136,
+        "mean_messages": 2.151583
+      },
+      "directory": {
+        "success": 0.954667,
+        "mean_error": 2.15538,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "both",
+      "k": 4,
+      "constellation": {
+        "success": 0.4905,
+        "mean_error": 5.455538,
+        "mean_messages": 2.913
+      },
+      "directory": {
+        "success": 0.954667,
+        "mean_error": 2.15538,
+        "mean_messages": 1.0
+      }
+    },
+    {
+      "churn": "both",
+      "k": 6,
+      "constellation": {
+        "success": 0.669167,
+        "mean_error": 5.208181,
+        "mean_messages": 4.3555
+      },
+      "directory": {
+        "success": 0.954667,
+        "mean_error": 2.15538,
+        "mean_messages": 1.0
+      }
+    }
+  ]
+}
